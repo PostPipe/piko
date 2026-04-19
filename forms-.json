@@ -1,0 +1,881 @@
+{
+    "_id": {
+        "$oid": "694ffb7471c95c171504b264"
+    },
+    "userId": "694f4bbfdf2e129009544b2e",
+    "forms": [
+        {
+            "id": "all-test",
+            "name": "All test",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "mongodb-uri",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "Full Name",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "Email Address",
+                    "type": "email",
+                    "required": true
+                },
+                {
+                    "name": "Message",
+                    "type": "textarea",
+                    "required": true
+                },
+                {
+                    "name": "Number",
+                    "type": "number",
+                    "required": false
+                },
+                {
+                    "name": "float",
+                    "type": "decimal",
+                    "required": false
+                },
+                {
+                    "name": "check",
+                    "type": "checkbox",
+                    "required": true
+                },
+                {
+                    "name": "upload image here",
+                    "type": "image",
+                    "required": true
+                },
+                {
+                    "name": "List",
+                    "type": "list",
+                    "required": false
+                },
+                {
+                    "name": "New Field",
+                    "type": "text",
+                    "required": false
+                },
+                {
+                    "name": "New Field",
+                    "type": "text",
+                    "required": false
+                },
+                {
+                    "name": "dop here",
+                    "type": "enum",
+                    "required": false,
+                    "options": "cats,volcano,wheat"
+                },
+                {
+                    "name": "main id",
+                    "type": "uuid",
+                    "required": false
+                },
+                {
+                    "name": "date&time",
+                    "type": "datetime",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-03-04T05:43:48.766Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "submissionCount": 1,
+            "deleted_at": "2026-04-03T11:37:20.722Z",
+            "is_deleted": true
+        },
+        {
+            "id": "benterprise-products",
+            "name": "Benterprise-Products",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "product-id",
+                    "type": "uuid",
+                    "required": true
+                },
+                {
+                    "name": "Name",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "Slug (teak-lounge-chair )",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "description",
+                    "type": "textarea",
+                    "required": true
+                },
+                {
+                    "name": "category",
+                    "type": "reference",
+                    "required": true,
+                    "targetFormId": "benterprise-catagories"
+                },
+                {
+                    "name": "price",
+                    "type": "decimal",
+                    "required": true
+                },
+                {
+                    "name": "compare_price",
+                    "type": "decimal",
+                    "required": true
+                },
+                {
+                    "name": "cost_price",
+                    "type": "decimal",
+                    "required": true
+                },
+                {
+                    "name": "sku (stock keeping unit)",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "stock_quantity",
+                    "type": "number",
+                    "required": true
+                },
+                {
+                    "name": "low_stock_threshold ",
+                    "type": "number",
+                    "required": true
+                },
+                {
+                    "name": "weight_kg",
+                    "type": "decimal",
+                    "required": true
+                },
+                {
+                    "name": "dimensions { l , b , h }",
+                    "type": "json_array",
+                    "required": true
+                },
+                {
+                    "name": "material (teak,oak,etc)",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "finish (polish type)",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "lead_time_days",
+                    "type": "number",
+                    "required": true
+                },
+                {
+                    "name": "warranty_years",
+                    "type": "number",
+                    "required": true
+                },
+                {
+                    "name": "is_active",
+                    "type": "checkbox",
+                    "required": true
+                },
+                {
+                    "name": "is_featured",
+                    "type": "checkbox",
+                    "required": true
+                },
+                {
+                    "name": "images",
+                    "type": "image_array",
+                    "required": true
+                },
+                {
+                    "name": "tags",
+                    "type": "json_array",
+                    "required": true
+                },
+                {
+                    "name": "rating_avg ",
+                    "type": "decimal",
+                    "required": true
+                },
+                {
+                    "name": "rating_count ",
+                    "type": "number",
+                    "required": true
+                },
+                {
+                    "name": "created_at / updated_at",
+                    "type": "datetime",
+                    "required": true
+                }
+            ],
+            "createdAt": "2026-03-05T13:31:33.177Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "submissionCount": 2,
+            "deleted_at": "2026-04-04T13:04:55.318Z",
+            "is_deleted": true
+        },
+        {
+            "id": "benterprise-catagories",
+            "name": "Benterprise-Catagories",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "catagory-id",
+                    "type": "foreign_key",
+                    "required": true
+                },
+                {
+                    "name": "name",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "slug (wooden-charirs)",
+                    "type": "textarea",
+                    "required": true
+                }
+            ],
+            "createdAt": "2026-03-05T18:19:03.065Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "submissionCount": 2,
+            "deleted_at": "2026-04-04T05:47:05.311Z",
+            "is_deleted": true
+        },
+        {
+            "id": "new-catagories",
+            "name": "New Catagories",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "Catagory Name",
+                    "type": "text",
+                    "required": true,
+                    "isRelationalSource": true
+                }
+            ],
+            "createdAt": "2026-04-03T09:29:44.315Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "submissionCount": 4,
+            "deleted_at": "2026-04-04T04:10:19.926Z",
+            "is_deleted": true
+        },
+        {
+            "id": "new-products",
+            "name": "New products",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "Full Name",
+                    "type": "reference",
+                    "required": true,
+                    "reference": {
+                        "collection": "new-catagories",
+                        "displayField": "Catagory Name"
+                    }
+                },
+                {
+                    "name": "ok?",
+                    "type": "checkbox",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-03T09:31:31.845Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "submissionCount": 1,
+            "deleted_at": "2026-04-04T04:09:13.939Z",
+            "is_deleted": true
+        },
+        {
+            "id": "delteing-this",
+            "name": "delteing this",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "Full Name",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "Email Address",
+                    "type": "email",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-04T04:39:38.897Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "submissionCount": 2,
+            "deleted_at": "2026-04-04T04:42:43.354Z"
+        },
+        {
+            "id": "ststuc",
+            "name": "ststuc",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "Full Name",
+                    "type": "text",
+                    "required": true
+                }
+            ],
+            "createdAt": "2026-04-04T04:57:11.481Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "submissionCount": 2,
+            "deleted_at": "2026-04-04T05:03:18.025Z"
+        },
+        {
+            "id": "meowe-meow",
+            "name": "meowe meow",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "Full Name",
+                    "type": "text",
+                    "required": true
+                }
+            ],
+            "createdAt": "2026-04-04T05:37:56.367Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "submissionCount": 2,
+            "deleted_at": "2026-04-04T05:38:48.772Z"
+        },
+        {
+            "id": "testing",
+            "name": "testing",
+            "connectorId": "conn_a95l9wsyx",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "Full Name",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "slug",
+                    "type": "textarea",
+                    "required": true,
+                    "isRelationalSource": true
+                }
+            ],
+            "createdAt": "2026-04-04T13:05:26.473Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "submissionCount": 2,
+            "deleted_at": "2026-04-13T15:07:44.146Z"
+        },
+        {
+            "id": "linked",
+            "name": "linked",
+            "connectorId": "conn_a95l9wsyx",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": [],
+                "transformations": {
+                    "mask": [],
+                    "hash": []
+                }
+            },
+            "fields": [
+                {
+                    "name": "mkioh",
+                    "type": "reference",
+                    "required": true,
+                    "reference": {
+                        "collection": "testing",
+                        "displayField": "slug"
+                    }
+                }
+            ],
+            "createdAt": "2026-04-04T13:07:20.150Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "deleted_at": "2026-04-13T15:07:35.541Z"
+        },
+        {
+            "id": "piko-first-test",
+            "name": "PIKO FIRST TEST",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": null,
+            "fields": [
+                {
+                    "name": "NAME OF PIKO",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "Email of PIKO",
+                    "type": "email",
+                    "required": true
+                },
+                {
+                    "name": "Postpipe",
+                    "type": "text",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-12T04:41:14.012Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "submissionCount": 1,
+            "deleted_at": "2026-04-13T15:07:39.520Z"
+        },
+        {
+            "id": "piko-first-test-1",
+            "name": "PIKO FIRST TEST",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": null,
+            "fields": [
+                {
+                    "name": "NAME OF PIKO",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "Email of PIKO",
+                    "type": "email",
+                    "required": true
+                },
+                {
+                    "name": "Postpipe",
+                    "type": "text",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-12T09:22:52.439Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "deleted_at": "2026-04-13T15:07:42.349Z"
+        },
+        {
+            "id": "feedback-form",
+            "name": "Feedback Form",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": null,
+            "fields": [
+                {
+                    "name": "feedback_text",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "rating",
+                    "type": "number",
+                    "required": false
+                },
+                {
+                    "name": "email",
+                    "type": "email",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-13T04:50:26.303Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "deleted_at": "2026-04-13T05:03:19.330Z"
+        },
+        {
+            "id": "feedback-form-1",
+            "name": "Feedback Form",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": null,
+            "fields": [
+                {
+                    "name": "message",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "email",
+                    "type": "email",
+                    "required": false
+                },
+                {
+                    "name": "name",
+                    "type": "text",
+                    "required": false
+                },
+                {
+                    "name": "rating",
+                    "type": "number",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-13T05:07:36.008Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "deleted_at": "2026-04-13T15:07:33.848Z"
+        },
+        {
+            "id": "appointment-form",
+            "name": "Appointment Form",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "second-db",
+            "routing": null,
+            "fields": [
+                {
+                    "name": "full_name",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "email",
+                    "type": "email",
+                    "required": true
+                },
+                {
+                    "name": "phone",
+                    "type": "tel",
+                    "required": false
+                },
+                {
+                    "name": "appointment_date",
+                    "type": "date",
+                    "required": true
+                },
+                {
+                    "name": "message",
+                    "type": "textarea",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-13T14:59:10.296Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "deleted_at": "2026-04-13T15:07:30.927Z"
+        },
+        {
+            "id": "rating-form",
+            "name": "Rating Form",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "second-db",
+            "routing": null,
+            "fields": [
+                {
+                    "name": "rating",
+                    "type": "number",
+                    "required": true
+                },
+                {
+                    "name": "comment",
+                    "type": "textarea",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-13T14:59:30.094Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": true,
+            "deleted_at": "2026-04-13T15:07:45.837Z"
+        },
+        {
+            "id": "profile-update-form",
+            "name": "Profile Update Form",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "routing": null,
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "text",
+                    "required": true
+                },
+                {
+                    "name": "email",
+                    "type": "email",
+                    "required": true
+                },
+                {
+                    "name": "bio",
+                    "type": "textarea",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-14T03:58:11.615Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": false
+        },
+        {
+            "id": "categories",
+            "name": "Categories",
+            "connectorId": "conn_a95l9wsyx",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": []
+            },
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "description",
+                    "type": "text",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-14T04:53:15.160Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": false
+        },
+        {
+            "id": "products",
+            "name": "Products",
+            "connectorId": "conn_a95l9wsyx",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": []
+            },
+            "fields": [
+                {
+                    "name": "name",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "price",
+                    "type": "number",
+                    "required": true
+                },
+                {
+                    "name": "description",
+                    "type": "text",
+                    "required": false
+                },
+                {
+                    "name": "image_url",
+                    "type": "string",
+                    "required": false
+                },
+                {
+                    "name": "category",
+                    "type": "reference",
+                    "required": true,
+                    "reference": "categories"
+                },
+                {
+                    "name": "stock",
+                    "type": "number",
+                    "required": true
+                }
+            ],
+            "createdAt": "2026-04-14T04:53:22.026Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": false
+        },
+        {
+            "id": "customers",
+            "name": "Customers",
+            "connectorId": "conn_a95l9wsyx",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": []
+            },
+            "fields": [
+                {
+                    "name": "user_id",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "email",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "first_name",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "last_name",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "phone",
+                    "type": "string",
+                    "required": false
+                },
+                {
+                    "name": "address",
+                    "type": "text",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-14T04:53:34.200Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": false
+        },
+        {
+            "id": "orders",
+            "name": "Orders",
+            "connectorId": "conn_a95l9wsyx",
+            "targetDatabase": "postgres-url",
+            "routing": {
+                "broadcast": [],
+                "splits": []
+            },
+            "fields": [
+                {
+                    "name": "order_number",
+                    "type": "string",
+                    "required": true
+                },
+                {
+                    "name": "customer",
+                    "type": "reference",
+                    "required": true,
+                    "reference": "customers"
+                },
+                {
+                    "name": "product",
+                    "type": "reference",
+                    "required": true,
+                    "reference": "products"
+                },
+                {
+                    "name": "quantity",
+                    "type": "number",
+                    "required": true
+                },
+                {
+                    "name": "total_price",
+                    "type": "number",
+                    "required": true
+                },
+                {
+                    "name": "status",
+                    "type": "select",
+                    "required": true,
+                    "options": [
+                        "pending",
+                        "processing",
+                        "shipped",
+                        "delivered",
+                        "cancelled"
+                    ]
+                },
+                {
+                    "name": "shipping_address",
+                    "type": "text",
+                    "required": false
+                }
+            ],
+            "createdAt": "2026-04-14T04:53:38.035Z",
+            "status": "Live",
+            "userId": "694f4bbfdf2e129009544b2e",
+            "is_deleted": false
+        }
+    ]
+}

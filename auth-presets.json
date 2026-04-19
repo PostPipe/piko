@@ -1,0 +1,91 @@
+{
+    "_id": {
+        "$oid": "69a131890cadf6de30bf12dc"
+    },
+    "userId": "694f4bbfdf2e129009544b2e",
+    "presets": [
+        {
+            "name": "testing app",
+            "connectorId": "conn_jjho7d5eg",
+            "targetDatabase": "postgres-url",
+            "projectId": "testing",
+            "redirectUrl": "",
+            "apiUrl": "http://localhost:3002/api/auth",
+            "providers": {
+                "email": true,
+                "google": true,
+                "github": false,
+                "requireEmailVerification": true,
+                "emailProvider": "nodemailer",
+                "smtpHost": "smtp.zoho.in",
+                "smtpPort": "465",
+                "smtpUser": "postpipe@zohomail.in",
+                "smtpPass": "3yN37Fj5bpFn"
+            },
+            "id": "lo0om1edk",
+            "createdAt": "2026-03-04T14:05:28.798Z",
+            "enableMailOtp": true,
+            "envFrontendUrlAlias": "BENTP_FRONTEND_URI"
+        },
+        {
+            "name": "benterprise",
+            "connectorId": "conn_a95l9wsyx",
+            "targetDatabase": "bentp-mongodb-uri",
+            "projectId": "bentp1",
+            "redirectUrl": "",
+            "apiUrl": "https://postpipe-connector-template.vercel.app/api/auth",
+            "providers": {
+                "email": true,
+                "google": true,
+                "github": false,
+                "requireEmailVerification": true,
+                "emailProvider": "nodemailer",
+                "smtpHost": "smtp.gmail.com",
+                "smtpPort": "465",
+                "smtpUser": "benterprisewoodandfurniture@gmail.com",
+                "smtpPass": "oigxovpgtvsbnqxa"
+            },
+            "id": "y006ljhws",
+            "createdAt": "2026-03-13T14:23:51.805Z",
+            "envFrontendUrlAlias": "BENTP_FRONTEND_URI"
+        },
+        {
+            "name": "BENTP",
+            "connectorId": "conn_a95l9wsyx",
+            "targetDatabase": "bentp-mongodb-uri",
+            "projectId": "bentp-new",
+            "redirectUrl": "",
+            "envFrontendUrlAlias": "BENTP_FE",
+            "apiUrl": "https://postpipe-connector-template.vercel.app/api/auth",
+            "providers": {
+                "email": true,
+                "google": true,
+                "github": false,
+                "requireEmailVerification": true,
+                "emailProvider": "nodemailer",
+                "smtpHost": "smtp.gmail.com",
+                "smtpPort": "465",
+                "smtpUser": "benterprisewoodandfurniture@gmail.com",
+                "smtpPass": "oigxovpgtvsbnqxa"
+            },
+            "id": "iggqomi4i",
+            "createdAt": "2026-03-22T05:58:17.874Z"
+        },
+        {
+            "name": "Ecommerce Auth",
+            "connectorId": "conn_a95l9wsyx",
+            "targetDatabase": null,
+            "projectId": null,
+            "redirectUrl": null,
+            "envFrontendUrlAlias": null,
+            "apiUrl": null,
+            "providers": {
+                "email": true,
+                "google": true,
+                "github": false
+            },
+            "id": "9tvoeoqs9",
+            "createdAt": "2026-04-14T04:52:04.112Z"
+        }
+    ]
+}

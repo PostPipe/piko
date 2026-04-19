@@ -1,0 +1,29 @@
+<!-- Place this where you want the Postpipe Auth UI to render -->
+<div id="postpipe-auth"></div>
+
+<!-- Include the Postpipe Auth CDN script -->
+<script src="http://localhost:9002/api/public/cdn/auth.js?projectId=bentp1"></script>
+
+<!-- Initialize Postpipe Auth -->
+<script>
+    PostpipeAuth.init({
+        apiUrl: "https://postpipe-connector-template.vercel.app/api/auth",
+        projectId: "bentp1",
+        providers: ["email","google"],
+        headless: false,
+        redirectUrl: window.location.origin,
+        envFrontendUrlAlias: "BENTP_FRONTEND_URI",
+        projectAlias: "BENTERPRISE",
+        targetDatabase: "bentp-mongodb-uri"
+    });
+
+    // Handle Auth Events
+    PostpipeAuth.on("success", (user) => {
+        console.log("Authenticated User:", user);
+        // Add your custom login success logic here
+    });
+
+    PostpipeAuth.on("error", (error) => {
+        console.error("Authentication Error:", error);
+    });
+</script>
