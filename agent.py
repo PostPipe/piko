@@ -6,20 +6,48 @@ import piko
 load_dotenv()
 
 # Configure OpenAI client for Nvidia's API
+nvidia_key = os.getenv("NVIDIA_API_KEY") or os.getenv("API_KEY")
+piko_key = os.getenv("PIKO_API_KEY")
+
+if not nvidia_key:
+    print("⚠️  Warning: NVIDIA_API_KEY or API_KEY not found in environment.")
+    print("If you are using OpenAI directly, please set OPENAI_API_KEY.")
+    nvidia_key = os.getenv("OPENAI_API_KEY")
+
+if not nvidia_key:
+    print("❌ Critical: No LLM API Key found. Please update your .env file.")
+    # We will let the OpenAI client raise the error if still missing, or handle it here
+    
 client = OpenAI(
-  base_url="https://integrate.api.nvidia.com/v1",
-  api_key=os.getenv("NVIDIA_API_KEY") or os.getenv("API_KEY"),
+  base_url="https://integrate.api.nvidia.com/v1" if os.getenv("NVIDIA_API_KEY") else "https://api.openai.com/v1",
+  api_key=nvidia_key,
   timeout=60.0 # Increased timeout for long-reasoning models
 )
 
-PIKO_API_KEY = os.getenv("PIKO_API_KEY")
+if not piko_key:
+    print("⚠️  Warning: PIKO_API_KEY not found. Backend actions will fail.")
+
+PIKO_API_KEY = piko_key
 
 def load_system_prompt():
+    prompt = "You are Piko, an AI backend automation assistant for Postpipe. Output ONLY raw JSON."
     try:
         with open("piko_system_prompt.txt", "r", encoding="utf-8") as f:
-            return f.read()
+            prompt = f.read()
+            
+        # Automatically load all markdown datasets in the directory to provide training context
+        for file in os.listdir("."):
+            if file.endswith(".md"):
+                try:
+                    with open(file, "r", encoding="utf-8") as md_file:
+                        prompt += f"\n\n{md_file.read()}"
+                except Exception as md_err:
+                    print(f"Warning: Could not read training data from {file}: {md_err}")
+                    
     except FileNotFoundError:
-        return "You are Piko, an AI backend automation assistant for Postpipe. Output ONLY raw JSON."
+        pass
+        
+    return prompt
 
 SYSTEM_PROMPT = load_system_prompt()
 
