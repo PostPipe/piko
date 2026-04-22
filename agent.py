@@ -29,7 +29,13 @@ if not piko_key:
 
 PIKO_API_KEY = piko_key
 
+_prompt_cache = None
+
 def load_system_prompt():
+    global _prompt_cache
+    if _prompt_cache:
+        return _prompt_cache
+        
     prompt = "You are Piko, an AI backend automation assistant for Postpipe. Output ONLY raw JSON."
     try:
         with open("piko_system_prompt.txt", "r", encoding="utf-8") as f:
@@ -40,13 +46,14 @@ def load_system_prompt():
             if file.endswith(".md"):
                 try:
                     with open(file, "r", encoding="utf-8") as md_file:
-                        prompt += f"\n\n{md_file.read()}"
+                        prompt += f"\n\n--- DATASET: {file} ---\n{md_file.read()}"
                 except Exception as md_err:
                     print(f"Warning: Could not read training data from {file}: {md_err}")
                     
     except FileNotFoundError:
         pass
         
+    _prompt_cache = prompt
     return prompt
 
 SYSTEM_PROMPT = load_system_prompt()
@@ -101,9 +108,12 @@ def piko_chat():
         try:
             # The agent can auto-loop until it needs user input
             while True:
+                # TRIMMING: Keep system prompt + last 10 messages to maintain speed
+                current_messages = [messages[0]] + messages[-10:] if len(messages) > 11 else messages
+
                 completion = client.chat.completions.create(
                     model="stepfun-ai/step-3.5-flash",
-                    messages=messages,
+                    messages=current_messages,
                     temperature=1,
                     top_p=0.9,
                     max_tokens=16384,
@@ -122,7 +132,7 @@ def piko_chat():
                     reasoning = getattr(delta, "reasoning_content", None)
                     if reasoning:
                         if not has_printed_reasoning:
-                            print("\n[PIKO THINKING]: ", end="", flush=True)
+                            print("\n[PIKO THINKING]", end="", flush=True)
                             has_printed_reasoning = True
                         print(".", end="", flush=True) # Print a dot for each reasoning block
                     
@@ -140,9 +150,10 @@ def piko_chat():
                 try:
                     # More robust JSON extraction
                     import re
-                    json_match = re.search(r'\{.*\}', response_text.replace('\n', ' '), re.DOTALL)
-                    if json_match:
-                        action_data = json.loads(json_match.group())
+                    # Find the last JSON block in case there's multiple or junk text
+                    json_matches = list(re.finditer(r'\{.*\}', response_text.replace('\n', ' '), re.DOTALL))
+                    if json_matches:
+                        action_data = json.loads(json_matches[-1].group())
                     else:
                         action_data = json.loads(response_text)
                 except (json.JSONDecodeError, ValueError):
@@ -156,7 +167,12 @@ def piko_chat():
                 
                 # If Piko explicitly asks for clarification, break the auto-loop and ask the user
                 if action == "ask_clarification":
-                    print(f"\nPiko: {action_data['params'].get('question')}")
+                    print(f"\n[PIKO]: {action_data['params'].get('question')}")
+                    break
+                    
+                # If Piko signifies the task is complete, break the auto-loop
+                if action == "task_complete":
+                    print(f"\n[PIKO]: {action_data.get('params', {}).get('message', 'Task completed successfully.')}")
                     break
                 
                 # 1. Execute the mapped backend action
