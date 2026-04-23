@@ -24,10 +24,8 @@ client = OpenAI(
   timeout=60.0 # Increased timeout for long-reasoning models
 )
 
-if not piko_key:
-    print("⚠️  Warning: PIKO_API_KEY not found. Backend actions will fail.")
+# Note: PIKO_API_KEY will be provided dynamically per session.
 
-PIKO_API_KEY = piko_key
 
 _prompt_cache = None
 
@@ -36,37 +34,46 @@ def load_system_prompt():
     if _prompt_cache:
         return _prompt_cache
         
+    base_dir = os.path.dirname(os.path.abspath(__file__))
     prompt = "You are Piko, an AI backend automation assistant for Postpipe. Output ONLY raw JSON."
+    
+    prompt_path = os.path.join(base_dir, "piko_system_prompt.txt")
     try:
-        with open("piko_system_prompt.txt", "r", encoding="utf-8") as f:
-            prompt = f.read()
+        if os.path.exists(prompt_path):
+            with open(prompt_path, "r", encoding="utf-8") as f:
+                prompt = f.read()
             
         # Automatically load all markdown datasets in the directory to provide training context
-        for file in os.listdir("."):
+        for file in os.listdir(base_dir):
             if file.endswith(".md"):
+                file_path = os.path.join(base_dir, file)
                 try:
-                    with open(file, "r", encoding="utf-8") as md_file:
+                    with open(file_path, "r", encoding="utf-8") as md_file:
                         prompt += f"\n\n--- DATASET: {file} ---\n{md_file.read()}"
                 except Exception as md_err:
                     print(f"Warning: Could not read training data from {file}: {md_err}")
                     
-    except FileNotFoundError:
-        pass
+    except Exception as e:
+        print(f"Error loading system prompt: {e}")
         
     _prompt_cache = prompt
     return prompt
 
 SYSTEM_PROMPT = load_system_prompt()
 
-def execute_action(action_data):
+def execute_action(action_data, api_key: str = None):
     """
     Maps the AI's JSON output to piko.py functions.
     """
     action = action_data.get("action")
     params = action_data.get("params", {})
     
-    # Inject API Key into all calls
-    params["api_key"] = PIKO_API_KEY
+    # Inject provided API Key into all calls, fallback to module-level piko_key (from .env)
+    target_key = api_key or piko_key
+    if not target_key:
+        return {"error": "Missing Piko API Key. Please provide it or set PIKO_API_KEY in .env"}
+        
+    params["api_key"] = target_key
     
     mapping = {
         "verify_login": piko.verify_login,

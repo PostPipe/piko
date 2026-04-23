@@ -26,7 +26,7 @@ else:
         db = None
         conversations = None
 
-def save_conversation(session_id, messages, display_messages, keep_permanent=False):
+def save_conversation(session_id, messages, display_messages, keep_permanent=False, api_key=None):
     """
     Saves or updates a conversation.
     """
@@ -50,6 +50,14 @@ def save_conversation(session_id, messages, display_messages, keep_permanent=Fal
         "keepPermanent": keep_permanent
     }
     
+    if api_key:
+        data["apiKey"] = api_key
+    else:
+        # Don't overwrite existing API key if it's already there
+        existing = get_conversation(session_id)
+        if existing and "apiKey" in existing:
+            data["apiKey"] = existing["apiKey"]
+
     if not keep_permanent:
         # Set expiry to 7 days from now
         data["expiresAt"] = datetime.utcnow() + timedelta(days=7)

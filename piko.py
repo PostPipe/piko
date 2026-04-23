@@ -1,10 +1,12 @@
 import requests
 import json
 
+import os
+
 # Central Configuration
 # Local: http://localhost:9002/api/piko/v1
 # Production: http://www.postpipe.in/api/piko/v1
-BASE_URL = "http://localhost:9002/api/piko/v1"
+BASE_URL = os.getenv("PIKO_BASE_URL", "http://localhost:9002/api/piko/v1")
 
 # --- Authentication & Verification ---
 

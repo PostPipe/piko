@@ -32,6 +32,7 @@ app.add_middleware(
 class ChatRequest(BaseModel):
     sessionId: str
     message: str
+    apiKey: Optional[str] = None
 
 class Message(BaseModel):
     role: str
@@ -82,6 +83,9 @@ async def chat(request: ChatRequest):
         display_messages = []
         keep_permanent = False
         
+    # 1b. Use API Key from request, fallback to DB, fallback to ENV
+    api_key = request.apiKey or conv.get("apiKey") if conv else os.getenv("PIKO_API_KEY")
+    
     messages.append({"role": "user", "content": user_message})
     display_messages.append({"role": "user", "content": user_message})
     
@@ -119,7 +123,7 @@ async def chat(request: ChatRequest):
                 
                 if action and action not in ["ask_clarification", "task_complete"]:
                     action_taken = action_data
-                    result = agent.execute_action(action_data)
+                    result = agent.execute_action(action_data, api_key=api_key)
                     
                     # Feed result back to messages for the NEXT turn (or return now)
                     observation = f"Action {action} completed. Result: {result}"
@@ -129,7 +133,7 @@ async def chat(request: ChatRequest):
             pass
             
         # 3. Save to DB
-        db.save_conversation(session_id, messages, display_messages, keep_permanent)
+        db.save_conversation(session_id, messages, display_messages, keep_permanent, api_key=api_key)
         
         return {
             "sessionId": session_id,

@@ -24,12 +24,16 @@ if "display_messages" not in st.session_state:
 if "keep_permanent" not in st.session_state:
     st.session_state.keep_permanent = False
 
+if "api_key" not in st.session_state:
+    st.session_state.api_key = os.getenv("PIKO_API_KEY")
+
 def auto_save():
     db.save_conversation(
         st.session_state.session_id,
         st.session_state.messages,
         st.session_state.display_messages,
-        st.session_state.keep_permanent
+        st.session_state.keep_permanent,
+        st.session_state.api_key
     )
 
 st.set_page_config(page_title="Piko AI Agent", page_icon="⚡", layout="wide")
@@ -488,6 +492,13 @@ with st.sidebar:
     if st.session_state.keep_permanent: auto_save()
     st.markdown('</div>', unsafe_allow_html=True)
 
+    # ── API Key Input (Sidebar) ──
+    st.markdown('<div class="sb-section-label">Settings</div>', unsafe_allow_html=True)
+    new_key = st.text_input("Postpipe API Key", value=st.session_state.api_key or "", type="password", help="Enter your Piko API Key from Postpipe dashboard")
+    if new_key != st.session_state.api_key:
+        st.session_state.api_key = new_key
+        auto_save()
+
     # ── Recents ──
     st.markdown('<div class="sb-section-label">Recents</div>', unsafe_allow_html=True)
 
@@ -513,6 +524,7 @@ with st.sidebar:
                     st.session_state.display_messages = data["displayMessages"]
                     st.session_state.session_id      = data["sessionId"]
                     st.session_state.keep_permanent  = data.get("keepPermanent", False)
+                    st.session_state.api_key         = data.get("apiKey") or os.getenv("PIKO_API_KEY")
                     st.rerun()
             st.markdown('</div>', unsafe_allow_html=True)
         with col2:
@@ -796,7 +808,7 @@ if st.session_state.get("processing"):
                 
             # Execute action
             with st.spinner(f"Executing `{action}`..."):
-                result = agent.execute_action(action_data)
+                result = agent.execute_action(action_data, api_key=st.session_state.api_key)
                 st.session_state.last_api_result = result
                 st.session_state.last_api_action = action
                 
