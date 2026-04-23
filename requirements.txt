@@ -1,3 +1,8 @@
+fastapi
+uvicorn
+pymongo
 openai
 python-dotenv
 requests
+pydantic
+python-multipart

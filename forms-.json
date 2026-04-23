@@ -7,8 +7,8 @@
         {
             "id": "all-test",
             "name": "All test",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "mongodb-uri",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -95,8 +95,8 @@
         {
             "id": "benterprise-products",
             "name": "Benterprise-Products",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -238,8 +238,8 @@
         {
             "id": "benterprise-catagories",
             "name": "Benterprise-Catagories",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -275,8 +275,8 @@
         {
             "id": "new-catagories",
             "name": "New Catagories",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -303,8 +303,8 @@
         {
             "id": "new-products",
             "name": "New products",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -339,8 +339,8 @@
         {
             "id": "delteing-this",
             "name": "delteing this",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -371,8 +371,8 @@
         {
             "id": "ststuc",
             "name": "ststuc",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -398,8 +398,8 @@
         {
             "id": "meowe-meow",
             "name": "meowe meow",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -425,8 +425,8 @@
         {
             "id": "testing",
             "name": "testing",
-            "connectorId": "conn_a95l9wsyx",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -458,8 +458,8 @@
         {
             "id": "linked",
             "name": "linked",
-            "connectorId": "conn_a95l9wsyx",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": [],
@@ -488,8 +488,8 @@
         {
             "id": "piko-first-test",
             "name": "PIKO FIRST TEST",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": null,
             "fields": [
                 {
@@ -518,8 +518,8 @@
         {
             "id": "piko-first-test-1",
             "name": "PIKO FIRST TEST",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": null,
             "fields": [
                 {
@@ -547,8 +547,8 @@
         {
             "id": "feedback-form",
             "name": "Feedback Form",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": null,
             "fields": [
                 {
@@ -576,8 +576,8 @@
         {
             "id": "feedback-form-1",
             "name": "Feedback Form",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": null,
             "fields": [
                 {
@@ -610,8 +610,8 @@
         {
             "id": "appointment-form",
             "name": "Appointment Form",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "second-db",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": null,
             "fields": [
                 {
@@ -649,8 +649,8 @@
         {
             "id": "rating-form",
             "name": "Rating Form",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "second-db",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": null,
             "fields": [
                 {
@@ -673,8 +673,8 @@
         {
             "id": "profile-update-form",
             "name": "Profile Update Form",
-            "connectorId": "conn_jjho7d5eg",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": null,
             "fields": [
                 {
@@ -701,8 +701,8 @@
         {
             "id": "categories",
             "name": "Categories",
-            "connectorId": "conn_a95l9wsyx",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": []
@@ -727,8 +727,8 @@
         {
             "id": "products",
             "name": "Products",
-            "connectorId": "conn_a95l9wsyx",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": []
@@ -774,8 +774,8 @@
         {
             "id": "customers",
             "name": "Customers",
-            "connectorId": "conn_a95l9wsyx",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": []
@@ -820,8 +820,8 @@
         {
             "id": "orders",
             "name": "Orders",
-            "connectorId": "conn_a95l9wsyx",
-            "targetDatabase": "postgres-url",
+            "connectorId": "${CONNECTOR_ID}",
+            "targetDatabase": "${TARGET_DATABASE}",
             "routing": {
                 "broadcast": [],
                 "splits": []

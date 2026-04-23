@@ -6,7 +6,7 @@
     "presets": [
         {
             "name": "testing app",
-            "connectorId": "conn_jjho7d5eg",
+            "connectorId": "${CONNECTOR_ID}",
             "targetDatabase": "postgres-url",
             "projectId": "testing",
             "redirectUrl": "",
@@ -17,10 +17,10 @@
                 "github": false,
                 "requireEmailVerification": true,
                 "emailProvider": "nodemailer",
-                "smtpHost": "smtp.zoho.in",
+                "smtpHost": "${SMTP_HOST}",
                 "smtpPort": "465",
-                "smtpUser": "postpipe@zohomail.in",
-                "smtpPass": "3yN37Fj5bpFn"
+                "smtpUser": "${SMTP_USER}",
+                "smtpPass": "${SMTP_PASS}"
             },
             "id": "lo0om1edk",
             "createdAt": "2026-03-04T14:05:28.798Z",
@@ -29,7 +29,7 @@
         },
         {
             "name": "benterprise",
-            "connectorId": "conn_a95l9wsyx",
+            "connectorId": "${CONNECTOR_ID}",
             "targetDatabase": "bentp-mongodb-uri",
             "projectId": "bentp1",
             "redirectUrl": "",
@@ -40,10 +40,10 @@
                 "github": false,
                 "requireEmailVerification": true,
                 "emailProvider": "nodemailer",
-                "smtpHost": "smtp.gmail.com",
+                "smtpHost": "${SMTP_HOST}",
                 "smtpPort": "465",
-                "smtpUser": "benterprisewoodandfurniture@gmail.com",
-                "smtpPass": "oigxovpgtvsbnqxa"
+                "smtpUser": "${SMTP_USER}",
+                "smtpPass": "${SMTP_PASS}"
             },
             "id": "y006ljhws",
             "createdAt": "2026-03-13T14:23:51.805Z",
@@ -51,7 +51,7 @@
         },
         {
             "name": "BENTP",
-            "connectorId": "conn_a95l9wsyx",
+            "connectorId": "${CONNECTOR_ID}",
             "targetDatabase": "bentp-mongodb-uri",
             "projectId": "bentp-new",
             "redirectUrl": "",
@@ -63,17 +63,17 @@
                 "github": false,
                 "requireEmailVerification": true,
                 "emailProvider": "nodemailer",
-                "smtpHost": "smtp.gmail.com",
+                "smtpHost": "${SMTP_HOST}",
                 "smtpPort": "465",
-                "smtpUser": "benterprisewoodandfurniture@gmail.com",
-                "smtpPass": "oigxovpgtvsbnqxa"
+                "smtpUser": "${SMTP_USER}",
+                "smtpPass": "${SMTP_PASS}"
             },
             "id": "iggqomi4i",
             "createdAt": "2026-03-22T05:58:17.874Z"
         },
         {
             "name": "Ecommerce Auth",
-            "connectorId": "conn_a95l9wsyx",
+            "connectorId": "${CONNECTOR_ID}",
             "targetDatabase": null,
             "projectId": null,
             "redirectUrl": null,
