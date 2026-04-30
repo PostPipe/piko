@@ -21,7 +21,7 @@ if not nvidia_key:
 client = OpenAI(
   base_url="https://integrate.api.nvidia.com/v1" if os.getenv("NVIDIA_API_KEY") else "https://api.openai.com/v1",
   api_key=nvidia_key,
-  timeout=60.0 # Increased timeout for long-reasoning models
+  timeout=120.0 # Increased timeout for long-reasoning models
 )
 
 # Note: PIKO_API_KEY will be provided dynamically per session.
@@ -119,7 +119,7 @@ def piko_chat():
                 current_messages = [messages[0]] + messages[-10:] if len(messages) > 11 else messages
 
                 completion = client.chat.completions.create(
-                    model="stepfun-ai/step-3.5-flash",
+                    model=os.getenv("PIKO_MODEL", "openai/gpt-oss-120b"),
                     messages=current_messages,
                     temperature=1,
                     top_p=0.9,

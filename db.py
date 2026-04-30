@@ -77,12 +77,12 @@ def save_conversation(session_id, messages, display_messages, keep_permanent=Fal
 def get_conversation(session_id):
     if conversations is None:
         return None
-    return conversations.find_one({"sessionId": session_id})
+    return conversations.find_one({"sessionId": session_id}, {"_id": 0})
 
 def list_recent_conversations(limit=10):
     if conversations is None:
         return []
-    return list(conversations.find({}, {"sessionId": 1, "updatedAt": 1, "title": 1, "keepPermanent": 1}).sort("updatedAt", -1).limit(limit))
+    return list(conversations.find({}, {"_id": 0, "sessionId": 1, "updatedAt": 1, "title": 1, "keepPermanent": 1}).sort("updatedAt", -1).limit(limit))
 
 def delete_conversation(session_id):
     if conversations is None:
