@@ -91,7 +91,7 @@ async def chat(request: ChatRequest):
     session_id = request.sessionId
     user_message = request.message
     
-    # 1. Get existing history or start new
+        # 1. Get existing history or start new
     conv = db.get_conversation(session_id)
     if conv:
         messages = conv.get("messages", [])
@@ -102,57 +102,57 @@ async def chat(request: ChatRequest):
         display_messages = []
         keep_permanent = False
         
-    # 1b. Use API Key from request, fallback to DB, fallback to ENV
-    api_key = request.apiKey or conv.get("apiKey") if conv else os.getenv("PIKO_API_KEY")
+    api_key = request.apiKey or (conv.get("apiKey") if conv else None) or os.getenv("PIKO_API_KEY")
+    
+    # Build contextual system prompt
+    contextual_prompt = agent.build_contextual_prompt(user_message)
+    messages[0] = {"role": "system", "content": contextual_prompt}
     
     messages.append({"role": "user", "content": user_message})
     display_messages.append({"role": "user", "content": user_message})
     
-    # 2. Run Agent Turn
-    # Note: For Vercel, we run non-streaming or handle streaming differently.
-    # Here we do a single LLM turn. If it takes multiple tool steps, we might need a background task.
-    # For now, let's implement a single-step agent logic.
-    
     try:
-        # LLM Completion
-        # Trim history
-        current_messages = [messages[0]] + messages[-20:] if len(messages) > 21 else messages
+        import re
+        connector_match = re.search(r"I select the connector.*\(ID:\s*(conn_[a-zA-Z0-9]+)\)", user_message, re.IGNORECASE)
         
-        completion = agent.client.chat.completions.create(
-            model=os.getenv("PIKO_MODEL", "stepfun-ai/step-3.5-flash"),
-            messages=current_messages,
-            temperature=1,
-            top_p=0.9,
-            max_tokens=16384,
-            extra_body={"budget_tokens": 1024},
-            stream=False # Stream=False for simple API response
-        )
+        is_first_turn = len([m for m in messages if m["role"] == "assistant"]) == 0
         
-        response_text = completion.choices[0].message.content
+        if is_first_turn:
+            response_text = json.dumps({"action": "get_connectors", "params": {}})
+        elif connector_match:
+            c_id = connector_match.group(1)
+            response_text = json.dumps({"action": "get_databases", "params": {"connector_id": c_id}})
+        else:
+            current_messages = [messages[0]] + messages[-20:] if len(messages) > 21 else messages
+            completion = agent.client.chat.completions.create(
+                model=os.getenv("PIKO_MODEL", "qwen/qwen2.5-coder-32b-instruct"),
+                messages=current_messages,
+                temperature=agent.MAIN_MODEL_TEMP,
+                top_p=agent.MAIN_MODEL_TOP_P,
+                max_tokens=agent.MAIN_MODEL_MAX_TOKENS,
+                stream=False
+            )
+            response_text = completion.choices[0].message.content or ""
+
         messages.append({"role": "assistant", "content": response_text})
         display_messages.append({"role": "assistant", "content": response_text})
         
         action_taken = None
         result = None
         
-        # Try to extract action
         try:
             action_data = agent.extract_action(response_text)
             if action_data:
                 action = action_data.get("action")
-                
                 if action and action not in ["ask_clarification", "task_complete"]:
                     action_taken = action_data
                     result = agent.execute_action(action_data, api_key=api_key)
-                    
-                    # Feed result back to messages for the NEXT turn (or return now)
                     observation = f"Action {action} completed. Result: {result}"
-                    messages.append({"role": "user", "content": observation})
+                    history.append({"role": "user", "content": observation})
         except:
             pass
             
-        # 3. Save to DB
-        db.save_conversation(session_id, messages, display_messages, keep_permanent, api_key=api_key)
+        db.save_conversation(session_id, history, display_messages, keep_permanent, api_key=api_key)
         
         return {
             "sessionId": session_id,
@@ -184,6 +184,8 @@ async def chat_stream(request: ChatRequest):
     api_key = request.apiKey or (conv.get("apiKey") if conv else None) or os.getenv("PIKO_API_KEY")
 
     if user_message and user_message.strip():
+        contextual_prompt = agent.build_contextual_prompt(user_message)
+        messages[0] = {"role": "system", "content": contextual_prompt}
         messages.append({"role": "user", "content": user_message})
         display_messages.append({"role": "user", "content": user_message})
 
@@ -195,31 +197,45 @@ async def chat_stream(request: ChatRequest):
             action_taken = None
             result = None
             
-            stream = agent.client.chat.completions.create(
-                model=os.getenv("PIKO_MODEL", "stepfun-ai/step-3.5-flash"),
-                messages=current_messages,
-                temperature=1,
-                top_p=0.9,
-                max_tokens=16384,
-                extra_body={"budget_tokens": 1024},
-                stream=True,
-            )
+            import re
+            
+            connector_match = re.search(r"I select the connector.*\(ID:\s*(conn_[a-zA-Z0-9]+)\)", user_message, re.IGNORECASE)
+            
+            is_first_turn = len([m for m in messages if m["role"] == "assistant"]) == 0
+            
+            if is_first_turn:
+                full_response = json.dumps({"action": "get_connectors", "params": {}})
+                yield f"data: {json.dumps({'type': 'token', 'content': full_response})}\n\n"
+            elif connector_match:
+                c_id = connector_match.group(1)
+                full_response = json.dumps({"action": "get_databases", "params": {"connector_id": c_id}})
+                yield f"data: {json.dumps({'type': 'token', 'content': full_response})}\n\n"
+            else:
+                stream = agent.client.chat.completions.create(
+                    model=os.getenv("PIKO_MODEL", "qwen/qwen2.5-coder-32b-instruct"),
+                    messages=current_messages,
+                    temperature=agent.MAIN_MODEL_TEMP,
+                    top_p=agent.MAIN_MODEL_TOP_P,
+                    max_tokens=agent.MAIN_MODEL_MAX_TOKENS,
+                    stream=True,
+                )
+                full_response = ""
 
-            for chunk in stream:
-                if hasattr(chunk, "choices") and chunk.choices and len(chunk.choices) > 0:
-                    delta = getattr(chunk.choices[0], "delta", None)
-                    if delta:
-                        reasoning = getattr(delta, "reasoning_content", "") or ""
-                        content = getattr(delta, "content", "") or ""
-                        
-                        if reasoning:
-                            # Stream reasoning tokens so frontend can show them in the accordion
-                            yield f"data: {json.dumps({'type': 'reasoning', 'content': reasoning})}\n\n"
-                        
-                        if content:
-                            full_response += content
-                            # SSE format: data: <json>\n\n
-                            yield f"data: {json.dumps({'type': 'token', 'content': content})}\n\n"
+                for chunk in stream:
+                    if hasattr(chunk, "choices") and chunk.choices and len(chunk.choices) > 0:
+                        delta = getattr(chunk.choices[0], "delta", None)
+                        if delta:
+                            reasoning = getattr(delta, "reasoning_content", "") or ""
+                            content = getattr(delta, "content", "") or ""
+                            
+                            if reasoning:
+                                # Stream reasoning tokens so frontend can show them in the accordion
+                                yield f"data: {json.dumps({'type': 'reasoning', 'content': reasoning})}\n\n"
+                            
+                            if content:
+                                full_response += content
+                                # SSE format: data: <json>\n\n
+                                yield f"data: {json.dumps({'type': 'token', 'content': content})}\n\n"
 
 
 
@@ -227,11 +243,10 @@ async def chat_stream(request: ChatRequest):
             error_str = str(e).lower()
             if "incomplete chunked read" in error_str or "peer closed connection" in error_str:
                 print("⚠️ [CHAT_STREAM] Stream interrupted by peer, proceeding with partial response.")
-                pass # Continue to action execution with what we have
+                pass
             else:
                 print(f"❌ [CHAT_STREAM ERROR]: {e}")
                 yield f"data: {json.dumps({'type': 'error', 'content': str(e)})}\n\n"
-                # Log the error but don't return immediately, so we can save the conversation state
                 messages.append({"role": "assistant", "content": f"Error: {str(e)}"})
                 display_messages.append({"role": "assistant", "content": f"Error: {str(e)}"})
                 db.save_conversation(session_id, messages, display_messages, keep_permanent, api_key=api_key)
@@ -277,6 +292,69 @@ async def toggle_pin(session_id: str, pin: bool = Body(..., embed=True)):
         keep_permanent=pin
     )
     return {"success": True, "pinned": pin}
+
+@app.get("/api/suggest-relation")
+async def suggest_relation(field_name: str, api_key: str = None):
+    """
+    Implements the Relational Field Auto-Binding logic.
+    Suggests a target collection and display field based on the field name.
+    """
+    if not api_key:
+        api_key = os.getenv("PIKO_API_KEY")
+    
+    try:
+        all_forms = piko.list_forms(api_key)
+        
+        # 1. Target Collection Detection
+        target_collection = None
+        fn = field_name.lower()
+        
+        if any(x in fn for x in ["user", "assigned", "owner"]):
+            target_collection = next((f for f in all_forms if f["name"].lower() == "users"), None)
+        elif "project" in fn:
+            target_collection = next((f for f in all_forms if f["name"].lower() == "projects"), None)
+            
+        # Fallback: semantic/exact match
+        if not target_collection:
+            target_collection = next((f for f in all_forms if f["name"].lower() in fn or fn in f["name"].lower()), None)
+        
+        if not target_collection:
+            # Absolute fallback: users if it exists, otherwise first form
+            target_collection = next((f for f in all_forms if f["name"].lower() == "users"), all_forms[0] if all_forms else None)
+
+        if not target_collection:
+            return {"success": False, "message": "No forms found to relate to."}
+
+        # 2. Target Field Detection
+        # Get full form details to see fields
+        form_details = next((f for f in all_forms if f["id"] == target_collection["id"]), None)
+        # Note: list_forms might not have fields, so we might need get_form
+        full_form = piko.get_form(api_key, target_collection["id"])
+        fields = full_form.get("fields", [])
+        
+        display_field = None
+        # Priority 1: isRelationalSource
+        display_field = next((f["name"] for f in fields if f.get("isRelationalSource")), None)
+        
+        # Priority 2: Priority names
+        if not display_field:
+            for priority in ["name", "title", "email"]:
+                display_field = next((f["name"] for f in fields if f["name"].lower() == priority), None)
+                if display_field: break
+                
+        # Priority 3: First text field
+        if not display_field:
+            display_field = next((f["name"] for f in fields if f.get("type") == "text"), fields[0]["name"] if fields else "id")
+
+        return {
+            "success": True,
+            "collection": target_collection["id"], # Return ID as primary
+            "collectionName": target_collection["name"], # Keep name for display
+            "displayField": display_field,
+            "label": f"Auto-linked from {target_collection['name']}.{display_field}"
+        }
+    except Exception as e:
+        return {"success": False, "message": str(e)}
 
 if __name__ == "__main__":
     import uvicorn

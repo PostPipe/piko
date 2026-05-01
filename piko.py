@@ -69,20 +69,41 @@ def get_databases(api_key: str, connector_id: str = None, **kwargs):
 
 # --- Form Management ---
 
-def create_form(api_key: str, name: str, connector_id: str, target_database: str, fields: list, routing: dict = None, **kwargs):
-    """
-    Creates and deploys a new form with custom fields.
-    :param fields: List of dicts, e.g. [{"name": "email", "type": "email", "required": True}]
-    :param routing: Optional dict specifying broadcast and splits, e.g. {"broadcast": ["db_1"], "splits": []}
-    """
+def create_form(api_key: str, name: str = None, connector_id: str = None, target_database: str = None, fields: list = None, routing: dict = None, **kwargs):
+    """Creates a new form in Piko."""
+    # Resilience: Extract missing params from kwargs if needed
+    name = name or kwargs.get("name")
+    connector_id = connector_id or kwargs.get("connector_id")
+    target_database = target_database or kwargs.get("target_database") or kwargs.get("database")
+    fields = fields or kwargs.get("fields") or []
+    
+    if not name or not connector_id or not target_database:
+        return {"error": f"Missing required parameters for create_form: name={name}, connector_id={connector_id}, target_database={target_database}"}
+
+    # Normalize field types
+    type_map = {
+        "string": "text",
+        "uuid": "text",
+        "timestamp": "datetime",
+        "boolean": "checkbox",
+        "integer": "number",
+        "float": "decimal"
+    }
+    
+    normalized_fields = []
+    for field in fields:
+        f = field.copy()
+        if f.get("type") in type_map:
+            f["type"] = type_map[f["type"]]
+        normalized_fields.append(f)
+
     url = f"{BASE_URL}/forms"
     headers = {"x-piko-api-key": api_key}
-    
     body = {
         "name": name,
         "connectorId": connector_id,
         "targetDatabase": target_database,
-        "fields": fields,
+        "fields": normalized_fields,
         **({"routing": routing} if routing else {})
     }
     
@@ -133,32 +154,68 @@ def list_forms(api_key: str, **kwargs):
         print(f"Error listing forms: {e}")
         return []
 
-def get_form_snippets(api_key: str, form_id: str, **kwargs):
+def get_form_snippets(api_key: str, form_id: str = None, **kwargs):
     """Fetches HTML and React embedding code for a form."""
+    fid = form_id or kwargs.get("form_id") or kwargs.get("form_name")
+    
+    # Handle LLM hallucination: array of form_ids
+    form_ids = kwargs.get("form_ids")
+    if not fid and form_ids and isinstance(form_ids, list) and len(form_ids) > 0:
+        fid = form_ids[0]
+        
+    if not fid:
+        return {"error": "Missing form_id or form_name"}
+        
+    # Attempt to use fid directly
     url = f"{BASE_URL}/snippets"
     headers = {"x-piko-api-key": api_key}
-    params = {"formId": form_id}
+    params = {"formId": fid}
     
     try:
         response = requests.get(url, headers=headers, params=params)
         if response.status_code == 200:
             return response.json()
-        return {"error": f"Failed to fetch snippets: {response.status_code} - {response.text[:200]}"}
+            
+        # Fallback: if fid looks like a name (no dashes or not found), try to find by name
+        all_forms = list_forms(api_key)
+        for f in all_forms:
+            if f.get("name") == fid or f.get("id") == fid:
+                params["formId"] = f.get("id")
+                response = requests.get(url, headers=headers, params=params)
+                if response.status_code == 200:
+                    return response.json()
+                    
+        return {"error": f"Form not found: {fid}"}
     except Exception as e:
         print(f"Error fetching snippets: {e}")
         return None
 
-def get_auth_snippets(api_key: str, preset_id: str, **kwargs):
+def get_auth_snippets(api_key: str, preset_id: str = None, **kwargs):
     """Fetches HTML and React embedding code for an Auth Preset."""
+    pid = preset_id or kwargs.get("preset_id") or kwargs.get("preset_name") or kwargs.get("name")
+    if not pid:
+        return {"error": "Missing preset_id or preset_name"}
+        
+    # Attempt to use pid directly
     url = f"{BASE_URL}/snippets"
     headers = {"x-piko-api-key": api_key}
-    params = {"presetId": preset_id}
+    params = {"type": "auth-preset", "presetId": pid}
     
     try:
         response = requests.get(url, headers=headers, params=params)
         if response.status_code == 200:
             return response.json()
-        return {"error": f"Failed to fetch auth snippets: {response.status_code} - {response.text[:200]}"}
+            
+        # Fallback: find by name
+        all_presets = list_auth_presets(api_key)
+        for p in all_presets:
+            if p.get("name") == pid or p.get("id") == pid:
+                params["presetId"] = p.get("id")
+                response = requests.get(url, headers=headers, params=params)
+                if response.status_code == 200:
+                    return response.json()
+                    
+        return {"error": f"Auth Preset not found: {pid}"}
     except Exception as e:
         print(f"Error fetching auth snippets: {e}")
         return None

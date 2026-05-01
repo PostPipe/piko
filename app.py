@@ -723,6 +723,9 @@ if "user_choice" in st.session_state and st.session_state.user_choice:
 if user_input:
     st.session_state.display_messages.append({"role": "user", "content": user_input})
     st.session_state.messages.append({"role": "user", "content": user_input})
+    # Build contextual system prompt with only relevant chunks (divide & conquer)
+    contextual_prompt = agent.build_contextual_prompt(user_input)
+    st.session_state.messages[0] = {"role": "system", "content": contextual_prompt}
     st.session_state.processing = True
     auto_save() # Save before re-run
     st.rerun()
@@ -738,13 +741,12 @@ if st.session_state.get("processing"):
         
         try:
             completion = agent.client.chat.completions.create(
-                model=os.getenv("PIKO_MODEL", "stepfun-ai/step-3.5-flash"),
+                model=os.getenv("PIKO_MODEL"),
                 messages=current_messages,
-                temperature=1,
-                top_p=0.9,
-                max_tokens=16384,
-                extra_body={"budget_tokens": 4024},
-                stream=True
+                temperature=agent.MAIN_MODEL_TEMP,
+                top_p=agent.MAIN_MODEL_TOP_P,
+                max_tokens=agent.MAIN_MODEL_MAX_TOKENS,
+                stream=False
             )
             
             response_text = ""
@@ -819,11 +821,10 @@ if st.session_state.get("processing"):
                 
                 st.session_state.display_messages.append(display_msg)
                 
-                # Special handling for snippets to prevent LLM from looping/repeating huge code blocks
+                # Special handling for snippets to ensure they are visible but don't cause context bloating
                 if action in ["get_form_snippets", "get_auth_snippets"]:
-                    observation = f"Action {action} completed successfully. The snippets are now visible to the user in the specialized UI. You do not need to repeat them. Task complete."
+                    observation = f"Action {action} completed successfully. Snippets for {action_data.get('params', {}).get('form_id') or action_data.get('params', {}).get('preset_id')} are now visible to the user. Proceed to the next form or complete the task."
                     st.session_state.messages.append({"role": "user", "content": observation})
-                    st.session_state.processing = False
                 else:
                     observation = f"Action {action} completed. Result: {result}"
                     st.session_state.messages.append({"role": "user", "content": observation})

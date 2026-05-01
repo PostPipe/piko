@@ -3,6 +3,7 @@ import json
 from openai import OpenAI
 from dotenv import load_dotenv
 import piko
+import prompt_router
 load_dotenv()
 
 # Configure OpenAI client for Nvidia's API
@@ -26,44 +27,56 @@ client = OpenAI(
 
 # Note: PIKO_API_KEY will be provided dynamically per session.
 
+# --- Optimized Model Parameters ---
+# Temperature: 0.2 for deterministic, structured JSON output
+# Max tokens: 800 — enough for any action JSON. Model must output JSON first, no preamble.
+MAIN_MODEL_TEMP = 0.2
+MAIN_MODEL_TOP_P = 0.9
+MAIN_MODEL_MAX_TOKENS = 800
 
-def load_system_prompt():
+
+def _load_base_prompt():
+    """Load the raw base system prompt from file."""
     base_dir = os.path.dirname(os.path.abspath(__file__))
-    prompt = "You are Piko, an AI backend automation assistant for Postpipe. Output ONLY raw JSON."
+    prompt = "You are Piko, an AI backend automation assistant for Postpipe."
     
     prompt_path = os.path.join(base_dir, "piko_system_prompt.txt")
     try:
         if os.path.exists(prompt_path):
             with open(prompt_path, "r", encoding="utf-8") as f:
                 prompt = f.read()
-            
-        # Automatically load all markdown datasets in the directory to provide training context
-        for file in os.listdir(base_dir):
-            if file.endswith(".md"):
-                file_path = os.path.join(base_dir, file)
-                try:
-                    with open(file_path, "r", encoding="utf-8") as md_file:
-                        prompt += f"\n\n--- DATASET: {file} ---\n{md_file.read()}"
-                except Exception as md_err:
-                    print(f"Warning: Could not read training data from {file}: {md_err}")
-                    
     except Exception as e:
         print(f"Error loading system prompt: {e}")
         
     return prompt
 
+# Cache the base prompt at module load
+_BASE_PROMPT = _load_base_prompt()
+
 def get_system_prompt():
-    return load_system_prompt()
+    return _BASE_PROMPT
+
+def build_contextual_prompt(user_message: str) -> str:
+    """
+    Divide-and-conquer prompt builder.
+    Uses the prompt router to analyze the user message and inject
+    only the relevant ecommerce chunks into the system prompt.
+    """
+    return prompt_router.build_system_prompt(_BASE_PROMPT, user_message)
 
 
-    
 def extract_action(text):
-    """
-    Extracts the action JSON from a text block, handling potential text or XML wrap.
-    """
-    # 1. Try to find JSON block
     import re
-    json_matches = list(re.finditer(r'\{.*\}', text.replace('\n', ' '), re.DOTALL))
+    # 1. Look for markdown json blocks first
+    json_block_match = re.search(r'```(?:json)?\s*(\{.*?\})\s*```', text, re.DOTALL)
+    if json_block_match:
+        try:
+            return json.loads(json_block_match.group(1))
+        except:
+            pass
+            
+    # 2. Fallback: try to find anything that looks like a JSON block
+    json_matches = list(re.finditer(r'\{.*\}', text, re.DOTALL))
     if json_matches:
         try:
             return json.loads(json_matches[-1].group())
@@ -134,7 +147,11 @@ def piko_chat():
         user_input = input("\nYou: ")
         if user_input.lower() in ["exit", "quit"]:
             break
-            
+        
+        # Build contextual prompt with only relevant chunks
+        contextual_prompt = build_contextual_prompt(user_input)
+        messages[0] = {"role": "system", "content": contextual_prompt}
+        
         messages.append({"role": "user", "content": user_input})
             
         try:
@@ -144,38 +161,21 @@ def piko_chat():
                 current_messages = [messages[0]] + messages[-20:] if len(messages) > 21 else messages
 
                 completion = client.chat.completions.create(
-                    model=os.getenv("PIKO_MODEL", "stepfun-ai/step-3.5-flash"),
+                    model=os.getenv("PIKO_MODEL"),
                     messages=current_messages,
-                    temperature=1,
-                    top_p=0.9,
-                    max_tokens=16384,
-                    extra_body={"budget_tokens": 4024},
-                    stream=True
+                    temperature=MAIN_MODEL_TEMP,
+                    top_p=MAIN_MODEL_TOP_P,
+                    max_tokens=MAIN_MODEL_MAX_TOKENS,
+                    stream=False
                 )
                 
-                response_text = ""
-                has_printed_reasoning = False
-                for chunk in completion:
-                    if not getattr(chunk, "choices", None) or len(chunk.choices) == 0:
-                        continue
-                        
-                    delta = chunk.choices[0].delta
-                    
-                    # Handle Reasoning (Show minimal progress indicator)
-                    reasoning = getattr(delta, "reasoning_content", None)
-                    if reasoning:
-                        if not has_printed_reasoning:
-                            print("\n[PIKO REASONING]: ", end="", flush=True)
-                            has_printed_reasoning = True
-                        print(reasoning, end="", flush=True)
-                    
-                    # Handle Content
-                    if delta.content:
-                        if has_printed_reasoning:
-                            print("\n" + "-"*20)
-                            has_printed_reasoning = False
-                        print(delta.content, end="", flush=True)
-                        response_text += delta.content
+                response_text = completion.choices[0].message.content
+                # Handle reasoning content if supported/present
+                reasoning_text = getattr(completion.choices[0].message, "reasoning_content", "")
+                if reasoning_text:
+                    print(f"\n[REASONING]: {reasoning_text}\n")
+                
+                print(response_text, end="", flush=True)
                 
                 print() # New line after completion
                 messages.append({"role": "assistant", "content": response_text})
