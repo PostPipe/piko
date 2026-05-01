@@ -27,13 +27,7 @@ client = OpenAI(
 # Note: PIKO_API_KEY will be provided dynamically per session.
 
 
-_prompt_cache = None
-
 def load_system_prompt():
-    global _prompt_cache
-    if _prompt_cache:
-        return _prompt_cache
-        
     base_dir = os.path.dirname(os.path.abspath(__file__))
     prompt = "You are Piko, an AI backend automation assistant for Postpipe. Output ONLY raw JSON."
     
@@ -56,10 +50,41 @@ def load_system_prompt():
     except Exception as e:
         print(f"Error loading system prompt: {e}")
         
-    _prompt_cache = prompt
     return prompt
 
-SYSTEM_PROMPT = load_system_prompt()
+def get_system_prompt():
+    return load_system_prompt()
+
+
+    
+def extract_action(text):
+    """
+    Extracts the action JSON from a text block, handling potential text or XML wrap.
+    """
+    # 1. Try to find JSON block
+    import re
+    json_matches = list(re.finditer(r'\{.*\}', text.replace('\n', ' '), re.DOTALL))
+    if json_matches:
+        try:
+            return json.loads(json_matches[-1].group())
+        except:
+            pass
+            
+    # 2. Fallback: Check for XML-style tool calls (StepFun format)
+    # Format: <function=action_name>params_as_json_or_empty</function>
+    xml_match = re.search(r'<function=([^>]+)>(.*?)</function>', text, re.DOTALL)
+    if xml_match:
+        action_name = xml_match.group(1).strip()
+        params_str = xml_match.group(2).strip()
+        params = {}
+        if params_str:
+            try:
+                params = json.loads(params_str)
+            except:
+                pass
+        return {"action": action_name, "params": params}
+        
+    return None
 
 def execute_action(action_data, api_key: str = None):
     """
@@ -100,7 +125,7 @@ def execute_action(action_data, api_key: str = None):
         return {"error": f"Action '{action}' is not supported."}
 
 def piko_chat():
-    messages = [{"role": "system", "content": SYSTEM_PROMPT}]
+    messages = [{"role": "system", "content": get_system_prompt()}]
     
     print("--- PIKO AI AGENT ACTIVE ---")
     print("Ask Piko to create forms, setup auth, or manage connectors.")
@@ -116,14 +141,15 @@ def piko_chat():
             # The agent can auto-loop until it needs user input
             while True:
                 # TRIMMING: Keep system prompt + last 10 messages to maintain speed
-                current_messages = [messages[0]] + messages[-10:] if len(messages) > 11 else messages
+                current_messages = [messages[0]] + messages[-20:] if len(messages) > 21 else messages
 
                 completion = client.chat.completions.create(
-                    model=os.getenv("PIKO_MODEL", "openai/gpt-oss-120b"),
+                    model=os.getenv("PIKO_MODEL", "stepfun-ai/step-3.5-flash"),
                     messages=current_messages,
                     temperature=1,
                     top_p=0.9,
                     max_tokens=16384,
+                    extra_body={"budget_tokens": 4024},
                     stream=True
                 )
                 
@@ -139,9 +165,9 @@ def piko_chat():
                     reasoning = getattr(delta, "reasoning_content", None)
                     if reasoning:
                         if not has_printed_reasoning:
-                            print("\n[PIKO THINKING]", end="", flush=True)
+                            print("\n[PIKO REASONING]: ", end="", flush=True)
                             has_printed_reasoning = True
-                        print(".", end="", flush=True) # Print a dot for each reasoning block
+                        print(reasoning, end="", flush=True)
                     
                     # Handle Content
                     if delta.content:
@@ -155,14 +181,9 @@ def piko_chat():
                 messages.append({"role": "assistant", "content": response_text})
 
                 try:
-                    # More robust JSON extraction
-                    import re
-                    # Find the last JSON block in case there's multiple or junk text
-                    json_matches = list(re.finditer(r'\{.*\}', response_text.replace('\n', ' '), re.DOTALL))
-                    if json_matches:
-                        action_data = json.loads(json_matches[-1].group())
-                    else:
-                        action_data = json.loads(response_text)
+                    action_data = extract_action(response_text)
+                    if not action_data:
+                        raise ValueError("No action found")
                 except (json.JSONDecodeError, ValueError):
                     # If it's not JSON, assume it's just trying to chat
                     print("\n[PIKO]: " + response_text)

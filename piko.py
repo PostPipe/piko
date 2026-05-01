@@ -10,7 +10,7 @@ BASE_URL = os.getenv("PIKO_BASE_URL", "https://www.postpipe.in/api/piko/v1")
 
 # --- Authentication & Verification ---
 
-def verify_login(api_key: str):
+def verify_login(api_key: str, **kwargs):
     """
     Verifies the Piko API key and returns associated user profile.
     """
@@ -21,15 +21,16 @@ def verify_login(api_key: str):
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             return response.json()
-        print(f"Auth Failed: {response.status_code} - {response.text}")
-        return None
+        error_msg = f"Auth Failed: {response.status_code} - {response.text[:200]}"
+        print(error_msg)
+        return {"error": error_msg}
     except Exception as e:
         print(f"Error verifying login: {e}")
         return None
 
 # --- Resource Discovery ---
 
-def get_connectors(api_key: str):
+def get_connectors(api_key: str, **kwargs):
     """
     Retrieves all active connectors.
     Returns: Dict mapping connector names to their IDs.
@@ -48,7 +49,7 @@ def get_connectors(api_key: str):
         print(f"Error fetching connectors: {e}")
         return {}
 
-def get_databases(api_key: str, connector_id: str = None):
+def get_databases(api_key: str, connector_id: str = None, **kwargs):
     """
     Fetches target databases available for storage.
     :param connector_id: (Optional) Filter databases by a specific connector.
@@ -61,14 +62,14 @@ def get_databases(api_key: str, connector_id: str = None):
         response = requests.get(url, headers=headers, params=params)
         if response.status_code == 200:
             return response.json()
-        return None
+        return {"error": f"Failed to fetch databases: {response.status_code} - {response.text[:200]}"}
     except Exception as e:
         print(f"Error fetching databases: {e}")
         return None
 
 # --- Form Management ---
 
-def create_form(api_key: str, name: str, connector_id: str, target_database: str, fields: list, routing: dict = None):
+def create_form(api_key: str, name: str, connector_id: str, target_database: str, fields: list, routing: dict = None, **kwargs):
     """
     Creates and deploys a new form with custom fields.
     :param fields: List of dicts, e.g. [{"name": "email", "type": "email", "required": True}]
@@ -90,13 +91,12 @@ def create_form(api_key: str, name: str, connector_id: str, target_database: str
         if response.status_code == 200:
             print(f"Success: Form '{name}' created successfully.")
             return response.json()
-        print(f"Failed to create form: {response.status_code} - {response.text}")
-        return None
+        return {"error": f"Failed to create form: {response.status_code} - {response.text[:200]}"}
     except Exception as e:
         print(f"Error creating form: {e}")
         return None
 
-def update_form(api_key: str, form_id: str, updates: dict):
+def update_form(api_key: str, form_id: str, updates: dict, **kwargs):
     """
     Updates an existing form configuration.
     :param updates: Dict of fields to update, e.g. {"name": "New Name", "fields": [...]}
@@ -114,13 +114,12 @@ def update_form(api_key: str, form_id: str, updates: dict):
         if response.status_code == 200:
             print(f"Success: Form '{form_id}' updated.")
             return response.json()
-        print(f"Failed to update form: {response.status_code} - {response.text}")
-        return None
+        return {"error": f"Failed to update form: {response.status_code} - {response.text[:200]}"}
     except Exception as e:
         print(f"Error updating form: {e}")
         return None
 
-def list_forms(api_key: str):
+def list_forms(api_key: str, **kwargs):
     """Returns a list of all forms registered under the Piko API."""
     url = f"{BASE_URL}/forms"
     headers = {"x-piko-api-key": api_key}
@@ -134,7 +133,7 @@ def list_forms(api_key: str):
         print(f"Error listing forms: {e}")
         return []
 
-def get_form_snippets(api_key: str, form_id: str):
+def get_form_snippets(api_key: str, form_id: str, **kwargs):
     """Fetches HTML and React embedding code for a form."""
     url = f"{BASE_URL}/snippets"
     headers = {"x-piko-api-key": api_key}
@@ -144,12 +143,12 @@ def get_form_snippets(api_key: str, form_id: str):
         response = requests.get(url, headers=headers, params=params)
         if response.status_code == 200:
             return response.json()
-        return None
+        return {"error": f"Failed to fetch snippets: {response.status_code} - {response.text[:200]}"}
     except Exception as e:
         print(f"Error fetching snippets: {e}")
         return None
 
-def get_auth_snippets(api_key: str, preset_id: str):
+def get_auth_snippets(api_key: str, preset_id: str, **kwargs):
     """Fetches HTML and React embedding code for an Auth Preset."""
     url = f"{BASE_URL}/snippets"
     headers = {"x-piko-api-key": api_key}
@@ -159,14 +158,14 @@ def get_auth_snippets(api_key: str, preset_id: str):
         response = requests.get(url, headers=headers, params=params)
         if response.status_code == 200:
             return response.json()
-        return None
+        return {"error": f"Failed to fetch auth snippets: {response.status_code} - {response.text[:200]}"}
     except Exception as e:
         print(f"Error fetching auth snippets: {e}")
         return None
 
 # --- Auth Preset Management ---
 
-def create_auth_preset(api_key: str, name: str, providers: dict, redirect_url: str = None, connector_id: str = None):
+def create_auth_preset(api_key: str, name: str, providers: dict = None, redirect_url: str = None, connector_id: str = None, **kwargs):
     """
     Creates a new Auth Preset for handling user authentication.
     :param providers: Dict, e.g. {"email": True, "google": True, "github": False}
@@ -174,6 +173,14 @@ def create_auth_preset(api_key: str, name: str, providers: dict, redirect_url: s
     url = f"{BASE_URL}/auth-presets"
     headers = {"x-piko-api-key": api_key}
     
+    # Default providers if missing
+    if providers is None:
+        providers = {"email": True}
+    
+    # Handle providers if passed as a list (common LLM hallucination)
+    if isinstance(providers, list):
+        providers = {p: True for p in providers}
+        
     body = {
         "name": name,
         "providers": providers
@@ -186,13 +193,12 @@ def create_auth_preset(api_key: str, name: str, providers: dict, redirect_url: s
         if response.status_code == 200:
             print(f"Success: Auth Preset '{name}' created.")
             return response.json().get("preset")
-        print(f"Failed to create Auth Preset: {response.text}")
-        return None
+        return {"error": f"Failed to create Auth Preset: {response.status_code} - {response.text[:200]}"}
     except Exception as e:
         print(f"Error creating auth preset: {e}")
         return None
 
-def list_auth_presets(api_key: str):
+def list_auth_presets(api_key: str, **kwargs):
     """Lists all authentication configurations."""
     url = f"{BASE_URL}/auth-presets"
     headers = {"x-piko-api-key": api_key}
@@ -206,7 +212,7 @@ def list_auth_presets(api_key: str):
         print(f"Error listing auth presets: {e}")
         return []
 
-def get_auth_preset(api_key: str, preset_id: str):
+def get_auth_preset(api_key: str, preset_id: str, **kwargs):
     """Fetches a specific Auth Preset by its ID."""
     url = f"{BASE_URL}/auth-presets/{preset_id}"
     headers = {"x-piko-api-key": api_key}
@@ -215,14 +221,14 @@ def get_auth_preset(api_key: str, preset_id: str):
         response = requests.get(url, headers=headers)
         if response.status_code == 200:
             return response.json().get("preset")
-        return None
+        return {"error": f"Failed to fetch auth preset: {response.status_code} - {response.text[:200]}"}
     except Exception as e:
         print(f"Error fetching auth preset: {e}")
         return None
 
 # --- System Management ---
 
-def create_system(api_key: str, name: str, type: str, template_id: str = None):
+def create_system(api_key: str, name: str, type: str, template_id: str = None, **kwargs):
     """
     Registers a new high-level system (e.g. E-commerce, CRM).
     """
@@ -236,12 +242,12 @@ def create_system(api_key: str, name: str, type: str, template_id: str = None):
         if response.status_code == 200:
             print(f"Success: System '{name}' registered.")
             return response.json()
-        return None
+        return {"error": f"Failed to create system: {response.status_code} - {response.text[:200]}"}
     except Exception as e:
         print(f"Error creating system: {e}")
         return None
 
-def list_systems(api_key: str):
+def list_systems(api_key: str, **kwargs):
     """Lists all systems registered for this user."""
     url = f"{BASE_URL}/systems"
     headers = {"x-piko-api-key": api_key}

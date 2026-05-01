@@ -98,7 +98,7 @@ async def chat(request: ChatRequest):
         display_messages = conv.get("displayMessages", [])
         keep_permanent = conv.get("keepPermanent", False)
     else:
-        messages = [{"role": "system", "content": agent.SYSTEM_PROMPT}]
+        messages = [{"role": "system", "content": agent.get_system_prompt()}]
         display_messages = []
         keep_permanent = False
         
@@ -116,14 +116,15 @@ async def chat(request: ChatRequest):
     try:
         # LLM Completion
         # Trim history
-        current_messages = [messages[0]] + messages[-10:] if len(messages) > 11 else messages
+        current_messages = [messages[0]] + messages[-20:] if len(messages) > 21 else messages
         
         completion = agent.client.chat.completions.create(
-            model=os.getenv("PIKO_MODEL", "openai/gpt-oss-120b"),
+            model=os.getenv("PIKO_MODEL", "stepfun-ai/step-3.5-flash"),
             messages=current_messages,
             temperature=1,
             top_p=0.9,
             max_tokens=16384,
+            extra_body={"budget_tokens": 1024},
             stream=False # Stream=False for simple API response
         )
         
@@ -136,9 +137,8 @@ async def chat(request: ChatRequest):
         
         # Try to extract action
         try:
-            json_matches = list(re.finditer(r'\{.*\}', response_text.replace('\n', ' '), re.DOTALL))
-            if json_matches:
-                action_data = json.loads(json_matches[-1].group())
+            action_data = agent.extract_action(response_text)
+            if action_data:
                 action = action_data.get("action")
                 
                 if action and action not in ["ask_clarification", "task_complete"]:
@@ -148,7 +148,6 @@ async def chat(request: ChatRequest):
                     # Feed result back to messages for the NEXT turn (or return now)
                     observation = f"Action {action} completed. Result: {result}"
                     messages.append({"role": "user", "content": observation})
-                    # We could loop here, but for Vercel timeouts, it's safer to return and let the client decide
         except:
             pass
             
@@ -178,7 +177,7 @@ async def chat_stream(request: ChatRequest):
         display_messages = conv.get("displayMessages", [])
         keep_permanent = conv.get("keepPermanent", False)
     else:
-        messages = [{"role": "system", "content": agent.SYSTEM_PROMPT}]
+        messages = [{"role": "system", "content": agent.get_system_prompt()}]
         display_messages = []
         keep_permanent = False
 
@@ -191,17 +190,18 @@ async def chat_stream(request: ChatRequest):
     def generate() -> Generator[str, None, None]:
         full_response = ""
         try:
-            current_messages = [messages[0]] + messages[-10:] if len(messages) > 11 else messages
+            current_messages = [messages[0]] + messages[-20:] if len(messages) > 21 else messages
             action_executed = False
             action_taken = None
             result = None
             
             stream = agent.client.chat.completions.create(
-                model=os.getenv("PIKO_MODEL", "openai/gpt-oss-120b"),
+                model=os.getenv("PIKO_MODEL", "stepfun-ai/step-3.5-flash"),
                 messages=current_messages,
                 temperature=1,
                 top_p=0.9,
                 max_tokens=16384,
+                extra_body={"budget_tokens": 1024},
                 stream=True,
             )
 
@@ -237,12 +237,11 @@ async def chat_stream(request: ChatRequest):
                 db.save_conversation(session_id, messages, display_messages, keep_permanent, api_key=api_key)
                 return
 
-        # After streaming completes, execute action if it wasn't already done in real-time
+        # After streaming completes, execute action
         if not action_executed:
             try:
-                json_matches = list(re.finditer(r'\{.*\}', full_response.replace('\n', ' '), re.DOTALL))
-                if json_matches:
-                    action_data = json.loads(json_matches[-1].group())
+                action_data = agent.extract_action(full_response)
+                if action_data:
                     action = action_data.get("action")
                     if action and action not in ["ask_clarification", "task_complete"]:
                         action_taken = action_data

@@ -16,7 +16,7 @@ if "session_id" not in st.session_state:
     st.session_state.session_id = str(uuid.uuid4())
 
 if "messages" not in st.session_state:
-    st.session_state.messages = [{"role": "system", "content": agent.SYSTEM_PROMPT}]
+    st.session_state.messages = [{"role": "system", "content": agent.get_system_prompt()}]
 
 if "display_messages" not in st.session_state:
     st.session_state.display_messages = []
@@ -472,7 +472,7 @@ with st.sidebar:
     # ── New Chat ──
     st.markdown('<div class="sb-menu-item">', unsafe_allow_html=True)
     if st.button("New chat", icon=":material/edit_square:", use_container_width=True, key="new_chat_btn_real"):
-        st.session_state.messages = [{"role": "system", "content": agent.SYSTEM_PROMPT}]
+        st.session_state.messages = [{"role": "system", "content": agent.get_system_prompt()}]
         st.session_state.display_messages = []
         st.session_state.session_id = str(uuid.uuid4())
         st.session_state.keep_permanent = False
@@ -532,7 +532,7 @@ with st.sidebar:
             if st.button("", icon=":material/delete:", key=f"del_{conv['sessionId']}", help="Delete", use_container_width=True):
                 db.delete_conversation(conv['sessionId'])
                 if is_current:
-                    st.session_state.messages        = [{"role": "system", "content": agent.SYSTEM_PROMPT}]
+                    st.session_state.messages        = [{"role": "system", "content": agent.get_system_prompt()}]
                     st.session_state.display_messages = []
                     st.session_state.session_id      = str(uuid.uuid4())
                 st.rerun()
@@ -738,12 +738,12 @@ if st.session_state.get("processing"):
         
         try:
             completion = agent.client.chat.completions.create(
-                model="stepfun-ai/step-3.5-flash",
+                model=os.getenv("PIKO_MODEL", "stepfun-ai/step-3.5-flash"),
                 messages=current_messages,
                 temperature=1,
                 top_p=0.9,
-                max_tokens=8192,
-                extra_body={"budget_tokens": 8192},
+                max_tokens=16384,
+                extra_body={"budget_tokens": 4024},
                 stream=True
             )
             
